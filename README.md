@@ -1,4 +1,4 @@
-# Robot Duel – 2D hra, 3D online lobby
+# Robot Duel – 2D hra, 3D online lobby (hra je ešte vo vývoji)
 
 Tento balík obsahuje Godot projekt aj zdroj webového relay servera.
 
