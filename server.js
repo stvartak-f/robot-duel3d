@@ -1,7 +1,7 @@
 // Robot Duel: posiela webovú hru a spája dvoch hráčov cez kód miestnosti.
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { WebSocketServer } = require('ws');
-const page = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
+const page = fs.readFileSync(path.join(__dirname, 'index.html'));
 const packed = zlib.gzipSync(page);
 const rooms = new Map();
 
