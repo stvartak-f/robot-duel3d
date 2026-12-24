@@ -1,14 +1,24 @@
 // Robot Duel: posiela webovú hru a spája dvoch hráčov cez kód miestnosti.
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { WebSocketServer } = require('ws');
-const page = fs.readFileSync(path.join(__dirname, 'index.html'));
+// index.html môže byť vedľa server.js alebo v priečinku public
+const file = [path.join(__dirname, 'index.html'), path.join(__dirname, 'public', 'index.html')].find(f => fs.existsSync(f));
+const page = fs.readFileSync(file);
 const packed = zlib.gzipSync(page);
 const rooms = new Map();
 
 const server = http.createServer((req, res) => {
-  if (req.url.split('?')[0] !== '/') { res.writeHead(404); return res.end(); }
+  const pathname = (req.url || '/').split('?')[0];
+  if (pathname === '/health' || pathname === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify({ ok: true, service: 'robot-duel-relay', rooms: rooms.size }));
+  }
+  if (pathname !== '/' && pathname !== '/index.html') {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Not found');
+  }
   const gz = /gzip/.test(req.headers['accept-encoding'] || '');
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...(gz && { 'Content-Encoding': 'gzip' }) });
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...(gz && { 'Content-Encoding': 'gzip' }) });
   res.end(gz ? packed : page);
 });
 
